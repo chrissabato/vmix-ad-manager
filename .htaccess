@@ -1,8 +1,18 @@
-# Deny access to sensitive files
-<FilesMatch "^\.">
-    Order allow,deny
-    Deny from all
-</FilesMatch>
+# Hide dotfiles and dot-directories (.htaccess, .git/, ...), except .well-known.
+# Not done with <FilesMatch> + Require: the <If>/<Else> rules below are merged
+# later and would override it.
+RedirectMatch 404 "/\.(?!well-known(/|$))"
+
+# Trusted network: no login
+<If "-R '158.104.114.0/24'">
+    Require all granted
+</If>
+# Everyone else: Shibboleth login (requires mod_shib)
+<Else>
+    AuthType shibboleth
+    ShibRequestSetting requireSession 1
+    Require valid-user
+</Else>
 
 # Set default character encoding
 AddDefaultCharset UTF-8
